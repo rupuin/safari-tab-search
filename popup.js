@@ -2,6 +2,8 @@ const queryInput = document.getElementById("query");
 const resultsList = document.getElementById("results");
 const message = document.getElementById("message");
 
+const HALF_PAGE = 5; // Rows moved by Control+D and Control+U.
+
 let allTabs = [];
 let currentTabId = null;
 let matches = [];
@@ -198,7 +200,12 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
     openTab(matches[selectedIndex]);
-  } else if (event.ctrlKey && event.key === "d") {
+  } else if (event.ctrlKey && (event.key === "d" || event.key === "u")) {
+    event.preventDefault();
+    const step = event.key === "d" ? HALF_PAGE : -HALF_PAGE;
+    selectedIndex = Math.max(0, Math.min(selectedIndex + step, matches.length - 1));
+    highlightSelection();
+  } else if (event.ctrlKey && event.key === "w") {
     event.preventDefault();
     // Holding the key down must not close one tab after another.
     if (!event.repeat) closeTab(matches[selectedIndex]);
@@ -212,9 +219,12 @@ document.addEventListener("keydown", (event) => {
 
 async function loadTabs() {
   try {
-    const [currentTab] = await browser.tabs.query({ active: true, currentWindow: true });
+    const [[currentTab], tabs] = await Promise.all([
+      browser.tabs.query({ active: true, currentWindow: true }),
+      browser.tabs.query({}),
+    ]);
     currentTabId = currentTab?.id ?? null;
-    allTabs = await browser.tabs.query({});
+    allTabs = tabs;
     updateMatches();
   } catch (error) {
     showMessage("Could not read tabs: " + error.message);
