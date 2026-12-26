@@ -9,11 +9,16 @@
   },
   "permissions": [
     "tabs",
-    "scripting"
+    "scripting",
+    "storage"
   ],
   "host_permissions": [
     "<all_urls>"
   ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
   "action": {
     "default_title": "Search tabs",
     "default_popup": "popup.html",

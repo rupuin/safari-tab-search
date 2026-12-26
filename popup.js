@@ -4,6 +4,7 @@ const message = document.getElementById("message");
 
 let allTabs = [];
 let currentTabId = null;
+let previousTabId = null;
 let matches = [];
 let selectedIndex = 0;
 const iconsByTabId = new Map(); // Reused while typing so icons don't reload or flicker.
@@ -120,13 +121,20 @@ function isCurrent(tab) {
   return tab.id === currentTabId;
 }
 
+function isPrevious(tab) {
+  return tab.id === previousTabId;
+}
+
+// Without a search, the previous tab goes first so Return switches back to it.
 // When searching, the current tab goes after equally good matches.
 function updateMatches() {
   const words = queryInput.value.toLowerCase().split(/\s+/).filter(Boolean);
   matches = allTabs
     .map((tab) => ({ tab, score: scoreTab(tab, words) }))
     .filter((match) => match.score >= 0)
-    .sort((a, b) => b.score - a.score || (words.length ? isCurrent(a.tab) - isCurrent(b.tab) : 0))
+    .sort((a, b) => b.score - a.score || (words.length
+      ? isCurrent(a.tab) - isCurrent(b.tab)
+      : isPrevious(b.tab) - isPrevious(a.tab)))
     .map((match) => match.tab);
   selectedIndex = 0;
   renderMatches();
@@ -191,14 +199,23 @@ async function closeTab(tab) {
 
 queryInput.addEventListener("input", updateMatches);
 
+// Return may be pressed before the tabs have loaded, so wait for them.
+async function openSelectedTab() {
+  await tabsLoaded;
+  if (matches.length) openTab(matches[selectedIndex]);
+}
+
 document.addEventListener("keydown", (event) => {
-  if (event.isComposing || !matches.length) return;
-  const moveDown = event.key === "ArrowDown" || (event.ctrlKey && event.key === "j");
-  const moveUp = event.key === "ArrowUp" || (event.ctrlKey && event.key === "k");
+  if (event.isComposing) return;
   if (event.key === "Enter") {
     event.preventDefault();
-    openTab(matches[selectedIndex]);
-  } else if (event.ctrlKey && event.key === "w") {
+    openSelectedTab();
+    return;
+  }
+  if (!matches.length) return;
+  const moveDown = event.key === "ArrowDown" || (event.ctrlKey && event.key === "j");
+  const moveUp = event.key === "ArrowUp" || (event.ctrlKey && event.key === "k");
+  if (event.ctrlKey && event.key === "w") {
     event.preventDefault();
     // Holding the key down must not close one tab after another.
     if (!event.repeat) closeTab(matches[selectedIndex]);
@@ -212,12 +229,15 @@ document.addEventListener("keydown", (event) => {
 
 async function loadTabs() {
   try {
-    const [[currentTab], tabs] = await Promise.all([
+    const [[currentTab], tabs, { recentTabIds = [] }] = await Promise.all([
       browser.tabs.query({ active: true, currentWindow: true }),
       browser.tabs.query({}),
+      browser.storage.session.get("recentTabIds"),
     ]);
     currentTabId = currentTab?.id ?? null;
     allTabs = tabs;
+    const openTabIds = new Set(tabs.map((tab) => tab.id));
+    previousTabId = recentTabIds.find((id) => id !== currentTabId && openTabIds.has(id)) ?? null;
     updateMatches();
   } catch (error) {
     showMessage("Could not read tabs: " + error.message);
@@ -225,4 +245,4 @@ async function loadTabs() {
 }
 
 queryInput.focus();
-loadTabs();
+const tabsLoaded = loadTabs();

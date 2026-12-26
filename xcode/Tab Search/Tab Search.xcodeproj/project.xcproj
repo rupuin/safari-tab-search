@@ -61,6 +61,7 @@
         { "path": "SafariWebExtensionHandler.swift", "target-membership": [ "Tab Search Extension/compile-sources" ] },
         { "path": "Info.plist" },
         { "path": "../../../manifest.json", "target-membership": [ "Tab Search Extension/resources" ] },
+        { "path": "../../../background.js", "target-membership": [ "Tab Search Extension/resources" ] },
         { "path": "../../../popup.html", "target-membership": [ "Tab Search Extension/resources" ] },
         { "path": "../../../popup.css", "target-membership": [ "Tab Search Extension/resources" ] },
         { "path": "../../../popup.js", "target-membership": [ "Tab Search Extension/resources" ] },
