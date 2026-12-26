@@ -2,8 +2,6 @@ const queryInput = document.getElementById("query");
 const resultsList = document.getElementById("results");
 const message = document.getElementById("message");
 
-const HALF_PAGE = 5; // Rows moved by Control+D and Control+U.
-
 let allTabs = [];
 let currentTabId = null;
 let matches = [];
@@ -200,11 +198,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
     openTab(matches[selectedIndex]);
-  } else if (event.ctrlKey && (event.key === "d" || event.key === "u")) {
-    event.preventDefault();
-    const step = event.key === "d" ? HALF_PAGE : -HALF_PAGE;
-    selectedIndex = Math.max(0, Math.min(selectedIndex + step, matches.length - 1));
-    highlightSelection();
   } else if (event.ctrlKey && event.key === "w") {
     event.preventDefault();
     // Holding the key down must not close one tab after another.
