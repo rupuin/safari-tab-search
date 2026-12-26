@@ -1,6 +1,6 @@
 # Tab Search
 
-Safari extension to search open tabs. 
+Safari extension to search open tabs.
 
 - Open: Command+Shift+A
 - Move: Up/Down or Control+K/Control+J
@@ -11,7 +11,7 @@ Safari extension to search open tabs.
 Requires Xcode and an Apple ID (free works).
 
 1. Put `DEVELOPMENT_TEAM = YOURTEAMID` in `xcode/Tab Search/Local.xcconfig`.
-2. Build the Xcode project and move `Tab Search.app` to Applications.
+2. Run `./install.sh`.
 3. Enable the extension in Safari and allow it on every website.
 
 ## Shortcut conflict
@@ -30,3 +30,10 @@ The extension shortcut can be changed in Safari or `manifest.json`.
 xcodebuild -project "xcode/Tab Search/Tab Search.xcodeproj" -scheme "Tab Search" -configuration Release -destination "generic/platform=macOS" -derivedDataPath build build
 ditto -c -k --keepParent "build/Build/Products/Release/Tab Search.app" Tab-Search.zip
 rm -rf build
+```
+
+## Uninstall
+
+```bash
+rm -rf "/Applications/Tab Search.app"
+```
