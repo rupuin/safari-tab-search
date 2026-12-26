@@ -1,0 +1,25 @@
+# Tab Search
+
+Safari extension to search open tabs. 
+
+- Open: Command+Shift+A
+- Move: Up/Down or Control+K/Control+J
+- Switch: Return
+
+## Install
+
+Requires Xcode and an Apple ID (free works).
+
+1. Put `DEVELOPMENT_TEAM = YOURTEAMID` in `xcode/Tab Search/Local.xcconfig`.
+2. Build the Xcode project and move `Tab Search.app` to Applications.
+3. Enable the extension in Safari and allow it on every website.
+
+## Shortcut conflict
+
+Safari's AutoFill Form also uses Command+Shift+A. The AutoFill Form shortcut can be changed to, e.g., Control+Shift+A:
+
+```bash
+defaults write com.apple.Safari NSUserKeyEquivalents -dict-add "AutoFill Form" '^$a'
+```
+
+The extension shortcut can be changed in Safari or `manifest.json`.

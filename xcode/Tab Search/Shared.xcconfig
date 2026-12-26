@@ -1,0 +1,2 @@
+// Shared by everyone. Your own signing team goes in Local.xcconfig, which git ignores.
+#include? "Local.xcconfig"
