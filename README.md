@@ -23,3 +23,10 @@ defaults write com.apple.Safari NSUserKeyEquivalents -dict-add "AutoFill Form" '
 ```
 
 The extension shortcut can be changed in Safari or `manifest.json`.
+
+## Make a zip
+
+```bash
+xcodebuild -project "xcode/Tab Search/Tab Search.xcodeproj" -scheme "Tab Search" -configuration Release -destination "generic/platform=macOS" -derivedDataPath build build
+ditto -c -k --keepParent "build/Build/Products/Release/Tab Search.app" Tab-Search.zip
+rm -rf build
