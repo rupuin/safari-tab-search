@@ -175,6 +175,20 @@ async function openTab(tab) {
   }
 }
 
+// Removes the row right away, so pressing again closes the next tab.
+async function closeTab(tab) {
+  allTabs = allTabs.filter((other) => other.id !== tab.id);
+  matches = matches.filter((other) => other.id !== tab.id);
+  selectedIndex = Math.max(0, Math.min(selectedIndex, matches.length - 1));
+  renderMatches();
+  try {
+    await browser.tabs.remove(tab.id);
+  } catch (error) {
+    await loadTabs();
+    showMessage("Could not close tab: " + error.message);
+  }
+}
+
 queryInput.addEventListener("input", updateMatches);
 
 document.addEventListener("keydown", (event) => {
@@ -184,6 +198,10 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
     openTab(matches[selectedIndex]);
+  } else if (event.ctrlKey && event.key === "d") {
+    event.preventDefault();
+    // Holding the key down must not close one tab after another.
+    if (!event.repeat) closeTab(matches[selectedIndex]);
   } else if (moveDown || moveUp) {
     event.preventDefault();
     const step = moveDown ? 1 : -1;
