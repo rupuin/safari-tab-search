@@ -1,6 +1,6 @@
-// Remembers recently used tabs, newest first, so the popup can offer the previous one.
+// Remembers recently used tabs, newest first, so the popup can list them in that order.
 // Kept in session storage because Safari unloads this script when idle.
-const MAX_RECENT_TABS = 20;
+const MAX_RECENT_TABS = 500; // Closed tabs stay listed until pushed out; the popup ignores them.
 let pendingUpdate = Promise.resolve();
 
 // Updates run one at a time so quick tab switches don't overwrite each other.

@@ -2,9 +2,8 @@ const queryInput = document.getElementById("query");
 const resultsList = document.getElementById("results");
 const message = document.getElementById("message");
 
-let allTabs = [];
+let allTabs = []; // Last used first, current tab last.
 let currentTabId = null;
-let previousTabId = null;
 let matches = [];
 let selectedIndex = 0;
 const iconsByTabId = new Map(); // Reused while typing so icons don't reload or flicker.
@@ -95,10 +94,15 @@ function hostname(tab) {
   return /^https?:/.test(tab.url || "") ? new URL(tab.url).hostname.replace(/^www\./, "") : "";
 }
 
+// Lowercases and strips accents, so "sz" finds "Šž".
+function normalizeText(text) {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
+
 // Higher is better; -1 means the tab does not match every typed word.
 function scoreTab(tab, words) {
-  const title = (tab.title || "").toLowerCase();
-  const url = (tab.url || "").toLowerCase();
+  const title = normalizeText(tab.title || "");
+  const url = normalizeText(tab.url || "");
   const site = hostname(tab);
   let score = 0;
   for (const word of words) {
@@ -121,20 +125,22 @@ function isCurrent(tab) {
   return tab.id === currentTabId;
 }
 
-function isPrevious(tab) {
-  return tab.id === previousTabId;
+// Last used first, then tabs not used since Safari started, in their usual order.
+// The current tab goes last, so Return switches back to the previous one.
+function sortByLastUsed(tabs, recentTabIds) {
+  const positions = new Map(recentTabIds.map((id, index) => [id, index]));
+  const position = (tab) =>
+    isCurrent(tab) ? recentTabIds.length + 1 : positions.get(tab.id) ?? recentTabIds.length;
+  return [...tabs].sort((a, b) => position(a) - position(b));
 }
 
-// Without a search, the previous tab goes first so Return switches back to it.
-// When searching, the current tab goes after equally good matches.
+// Best matches first. Equal scores keep the last used order of allTabs.
 function updateMatches() {
-  const words = queryInput.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = normalizeText(queryInput.value).split(/\s+/).filter(Boolean);
   matches = allTabs
     .map((tab) => ({ tab, score: scoreTab(tab, words) }))
     .filter((match) => match.score >= 0)
-    .sort((a, b) => b.score - a.score || (words.length
-      ? isCurrent(a.tab) - isCurrent(b.tab)
-      : isPrevious(b.tab) - isPrevious(a.tab)))
+    .sort((a, b) => b.score - a.score)
     .map((match) => match.tab);
   selectedIndex = 0;
   renderMatches();
@@ -235,9 +241,7 @@ async function loadTabs() {
       browser.storage.session.get("recentTabIds"),
     ]);
     currentTabId = currentTab?.id ?? null;
-    allTabs = tabs;
-    const openTabIds = new Set(tabs.map((tab) => tab.id));
-    previousTabId = recentTabIds.find((id) => id !== currentTabId && openTabIds.has(id)) ?? null;
+    allTabs = sortByLastUsed(tabs, recentTabIds);
     updateMatches();
   } catch (error) {
     showMessage("Could not read tabs: " + error.message);

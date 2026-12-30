@@ -5,6 +5,7 @@ Safari extension to search open tabs.
 - Open: Command+Shift+A
 - Move: Up/Down or Control+K/Control+J
 - Switch: Return (the previous tab is preselected)
+- Order: last used first, current tab last; when searching, best match first
 - Close: Control+W
 
 ## Install
